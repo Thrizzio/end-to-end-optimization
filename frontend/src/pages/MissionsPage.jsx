@@ -1,4 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React,{
+ useState,
+ useEffect,
+ useCallback
+} from 'react';
 import axios from 'axios';
 import MissionList from '../components/MissionList';
 
@@ -7,24 +11,58 @@ const MissionsPage = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetchMissions = async () => {
-      try {
-        const response = await axios.get('http://localhost:3001/api/missions');
-        setMissions(response.data);
-        setLoading(false);
-      } catch (error) {
-        console.error('Error fetching missions:', error);
-        setLoading(false);
+
+  const controller =
+    new AbortController();
+
+  const fetchMissions =
+  async () => {
+    try {
+
+      const response =
+      await axios.get(
+        'http://localhost:3001/api/missions?page=1&limit=20',
+        {
+          signal:
+            controller.signal
+        }
+      );
+
+      setMissions(
+        response.data.data
+      );
+
+    } catch(error) {
+
+      if(
+        error.name !==
+        'CanceledError'
+      ){
+        console.error(error);
       }
-    };
 
-    fetchMissions();
-  }); 
-
-  const handleDelete = (id) => {
-    setMissions(missions.filter(m => m.id !== id));
+    } finally {
+      setLoading(false);
+    }
   };
 
+  fetchMissions();
+
+  return () =>
+    controller.abort();
+
+}, []);
+
+  const handleDelete =
+useCallback((id)=>{
+
+  setMissions(prev =>
+    prev.filter(
+      m => m.id !== id
+    )
+  );
+
+},[]);
   return (
     <div className="container">
       <header className="header">

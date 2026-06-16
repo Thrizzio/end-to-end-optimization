@@ -1,22 +1,36 @@
 import React, { useState } from 'react';
 import MissionCard from './MissionCard';
 
+const CARD_STYLE = {
+  marginBottom: '0'
+};
+
 const MissionList = ({ missions, onDelete }) => {
   const [searchTerm, setSearchTerm] = useState('');
 
-  const getFilteredMissions = () => {
-    console.log('--- Expensive filtering running ---');
-    let temp = [...missions];
-    
-    for(let i=0; i<500000; i++) {
-        Math.sqrt(i);
-    }
+ const filteredMissions = useMemo(() => {
+  console.log('Running expensive filter');
 
-    return temp
-      .filter(m => m.name.toLowerCase().includes(searchTerm.toLowerCase()))
-      .sort((a, b) => new Date(b.launchDate) - new Date(a.launchDate));
-  };
+  let temp = [...missions];
 
+  for(let i=0;i<500000;i++){
+    Math.sqrt(i);
+  }
+
+  return temp
+    .filter(m =>
+      m.name
+       .toLowerCase()
+       .includes(searchTerm.toLowerCase())
+    )
+    .sort(
+      (a,b)=>
+      new Date(b.launchDate)
+      -
+      new Date(a.launchDate)
+    );
+
+}, [missions, searchTerm]);
   const filteredMissions = getFilteredMissions();
 
   return (
@@ -48,12 +62,12 @@ const MissionList = ({ missions, onDelete }) => {
 
       <div className="mission-grid">
         {filteredMissions.map(mission => (
-          <MissionCard 
-            key={mission.id} 
-            mission={mission} 
-            onDelete={onDelete}
-            style={{ marginBottom: '0' }} 
-          />
+          <MissionCard
+          key={mission.id}
+          mission={mission}
+          onDelete={onDelete}
+          style={CARD_STYLE}
+        />
         ))}
       </div>
     </div>
